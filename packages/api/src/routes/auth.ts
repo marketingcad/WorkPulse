@@ -83,7 +83,9 @@ export const authRoutes = new Hono<AppEnv>()
   .post('/signup', rateLimit('signup', 10, 3600), async (c) => {
     const input = await body(c, signupInput);
     const { deps } = c.var;
-    const uid = await createUser(deps.db, { name: input.name, email: input.email, password: input.password, verified: !deps.config.requireEmailVerification });
+    // Never verified at sign-up: only the emailed link proves the mailbox. REQUIRE_EMAIL_VERIFICATION
+    // decides whether an unverified person may sign in, not what is recorded (QA decision C-46).
+    const uid = await createUser(deps.db, { name: input.name, email: input.email, password: input.password, verified: false });
     const org = await createOrganization(deps.db, {
       name: input.organization_name ?? `${input.name.split(' ')[0]}'s Organization`,
       timezone: input.timezone ?? 'UTC',

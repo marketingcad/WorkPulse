@@ -959,7 +959,7 @@ Run from the repo root unless noted.
 | `SMTP_SECURE` | No | `true`/`false`; defaults to `true` on port 465 |
 | `SMTP_USER` / `SMTP_PASS` | No | SMTP credentials. For Gmail: the account address and a 16-character [app password](https://myaccount.google.com/apppasswords) (requires 2-Step Verification) |
 | `MAIL_FROM` | No | Sender address (default `WorkPulse <no-reply@tallywork.app>`, or `WorkPulse <SMTP_USER>` with SMTP) |
-| `REQUIRE_EMAIL_VERIFICATION` | No | `true`: new accounts stay signed out until they open the emailed link (which then signs them in, unless they use 2FA); unverified accounts cannot sign in on the web or the desktop app (`email_not_verified`). Invited people are verified when they accept |
+| `REQUIRE_EMAIL_VERIFICATION` | No | `true`: new accounts stay signed out until they open the emailed link (which then signs them in, unless they use 2FA); unverified accounts cannot sign in on the web or the desktop app (`email_not_verified`). Invited people are verified when they accept. Either way, a sign-up is recorded as not verified until its emailed link is opened; the setting only decides whether it can sign in before that |
 | `SESSION_TTL_HOURS` | No | Web session lifetime (default 336 = 14 days) |
 | `ANTHROPIC_API_KEY` | No | Enables the WorkPulse AI assistant (Claude). Server only, never stored in config or logged. Without it the assistant is hidden in production; local dev and tests use a deterministic fake |
 | `ASSISTANT_MODEL` | No | Claude model id for the assistant (default `claude-sonnet-5-5`) |

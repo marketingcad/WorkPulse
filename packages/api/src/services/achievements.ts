@@ -276,6 +276,8 @@ export async function awardAchievement(x: Ctx, input: z.infer<typeof awardInput>
       reason: input.reason,
       visibility: input.visibility ?? d.defaultVisibility,
       evidence: { period: periodKey },
+      // The app's clock, like the period key and revokedAt: the overview counts awards by this date.
+      createdAt: x.deps.now(),
     })
     .onConflictDoNothing()
     .returning();
@@ -326,6 +328,7 @@ export async function grantAutomatic(
       reason: g.reason ?? null,
       visibility: g.definition.defaultVisibility,
       evidence: g.evidence,
+      createdAt: deps.now(),
     })
     .onConflictDoNothing()
     .returning();

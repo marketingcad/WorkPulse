@@ -24,8 +24,19 @@ test.describe('QA · Sign-up', () => {
 
     // Without a mail provider the account opens straight away; with one, it asks to confirm the email.
     await expect(page.getByRole('heading', { level: 1, name: /Overview|Check your email/ })).toBeVisible();
-    if (/\/o\//.test(page.url())) await expect(page.getByRole('complementary', { name: 'Primary' })).toBeVisible();
-    else await expect(page.getByText(email)).toBeVisible();
+    if (/\/o\//.test(page.url())) {
+      await expect(page.getByRole('complementary', { name: 'Primary' })).toBeVisible();
+      // QA decision C-46: an account that opened straight away has not proved its address, so the
+      // profile says so (it used to say "Verified" without any emailed link being opened).
+      // A new owner gets the product tour first; skipping it lets them move on.
+      await page.getByRole('dialog', { name: 'Welcome to WorkPulse' }).getByRole('button', { name: 'Skip tour' }).click();
+      await expect(page.getByTestId('product-tour')).toHaveCount(0);
+      const orgId = new URL(page.url()).pathname.split('/')[2]!;
+      await page.goto(`/o/${orgId}/me/profile`);
+      await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible();
+      await expect(page.getByText('Not verified')).toBeVisible();
+      await expect(page.getByText('Verified', { exact: true })).toHaveCount(0);
+    } else await expect(page.getByText(email)).toBeVisible();
   });
 
   // Every submission counts towards the sign-up rate limit (as in production). QA audit 12 Nov 2026

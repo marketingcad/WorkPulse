@@ -24,8 +24,11 @@ const file = (name: string, text: string) => ({ name, mimeType: 'text/csv', buff
 
 test('checks every row, imports only the valid ones, and shows them on the timesheet', { tag: '@smoke' }, async ({ page, data }) => {
   const day = importDay();
-  // Separate slots per retry, so a CI retry never overlaps entries from its first attempt.
-  const h = (n: number) => String(n + test.info().retry * 4).padStart(2, '0');
+  // Separate slots per retry, so a CI retry never overlaps entries from its first attempt: 05:00–07:30,
+  // then 09:00–11:30 (still in the past, since the day is at least 36 hours ago). They stay clear of
+  // charts.spec.ts, which gives the admin 02:07–04:07 on the 1st of the month: from noon UTC on the 2nd
+  // to noon on the 3rd the import day IS the 1st, and slots from 01:00 overlapped it.
+  const h = (n: number) => String(n + 4 + test.info().retry * 4).padStart(2, '0');
   const note = `E2E import ${data.run}`;
   const csv = [
     'Date,Start,End,Project,Task,Note,Type',
